@@ -1,4 +1,4 @@
-## Repitation Operators  
+  
 `property p;  `  
 `@(posedge clk) a \|-> ##1 b ##1 b ##1 b;  `  
 `endproperty   `  
