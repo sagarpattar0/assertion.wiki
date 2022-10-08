@@ -1,10 +1,10 @@
   
 `property p;  `  
-`@(posedge clk) a \|-> ##1 b ##1 b ##1 b;  `  
+`@(posedge clk) a \|-> ##1 b ##1 b ##1 b ##1 b;  `  
 `endproperty   `  
 `a: assert property(p);` 
 
-The above property checks that, if the signal “a” is high on given posedge of the clock, the signal “b” should be high for 3 consecutive clock cycles.
+The above property checks that, if the signal “a” is high on given posedge of the clock, the signal “b” should be high for 4 consecutive clock cycles.
 
 The Consecutive repetition operator is used to specify that a signal or a sequence will match continuously for the number of clocks specified.  
 
@@ -15,9 +15,11 @@ The Consecutive repetition operator is used to specify that a signal or a sequen
 with repetition operator above sequence can be re-written as,  
   
 `property p;  `  
-  `@(posedge clk) a |-> ##1 b[*3];  `  
+  `@(posedge clk) a |-> ##1 b[*4];  `  
 `endproperty  `  
 `a: assert property(p);`  
+  
+  
   
 **go to repetition **  
 
@@ -28,13 +30,13 @@ The go-to repetition operator is used to specify that a signal will match the nu
 `signal [->n]`    
   
 `property p;`  
-  `@(posedge clk) a |-> ##1 b[->3] ##1 c;`  
+  `@(posedge clk) a |-> ##1 b[->4] ##1 c;`  
 `endproperty`    
 
 `a: assert property(p);`  
   
   
-The above property checks that, if the signal “a” is high on given posedge of the clock, the signal “b” should be high for 3 clock cycles followed by “c” should be high after ”b” is high for the third time.  
+The above property checks that, if the signal “a” is high on given posedge of the clock, the signal “b” should be high for 4 clock cycles followed by “c” should be high after ”b” is high for the third time.  
 
 **Nonconsecutive repetition**  
 
