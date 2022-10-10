@@ -71,7 +71,9 @@ with repetition operator above sequence can be re-written as,
    
     endmodule   
 
-**Output:** 
+**Output:**  At 15ns a=1, and after 1 clock-cycle(##1) b =1 for 3 consecutive clock cycle.Hence , $info displayed as pass at 55ns.  
+At 55ns a=1, but after 1 clock-cycle b=1 for only 2 cosecutive times. Hence $info displayed fail at 95ns.  
+At 95ns a=1, but b=0 after 1 clock-cycle.Hence $info displayed fail at 105ns. 
 
 ![con](https://user-images.githubusercontent.com/110448382/194801481-78f094a4-6216-4874-bb41-8034255880be.png)
 
