@@ -71,7 +71,8 @@ with repetition operator above sequence can be re-written as,
    
     endmodule   
 
-**Output:**  At 15ns a=1, and after 1 clock-cycle(##1) b =1 for 3 consecutive clock cycle.Hence , $info displayed as pass at 55ns.  
+**Output:**    
+In below figure,At 15ns a=1, and after 1 clock-cycle(##1) b =1 for 3 consecutive clock cycle.Hence , $info displayed as pass at 55ns.  
 At 55ns a=1, but after 1 clock-cycle b=1 for only 2 cosecutive times. Hence $info displayed fail at 95ns.  
 At 95ns a=1, but b=0 after 1 clock-cycle.Hence $info displayed fail at 105ns. 
 
@@ -137,8 +138,10 @@ The above property checks that, if the signal “a” is high on given posedge o
      endmodule  
 
 
-**Output:**
-
+**Output:**  
+In below figure, at 15ns a=1, b can be 1 on any clock-cycle for 3 times, not necesserily on consecutive clock-cycle and c=1 after 1 clock-cycle follwed by b, but c=0 at 65ns. Hence, $info displayed fail at 75ns.  
+At 85ns a=1, and b=1 for 3 times then c=1 after 1 clock-cycle(##1) i.e at 145ns. Hence, $info displayed pass at 155ns.
+   
 ![goto](https://user-images.githubusercontent.com/110448382/194801502-de8443b9-1204-4bb9-9ba6-42cf56e3483c.png)
 
 
