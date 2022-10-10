@@ -20,8 +20,13 @@ with repetition operator above sequence can be re-written as,
 `a: assert property(p);`  
   
   
-  
-**go to repetition **  
+ 
+
+
+
+
+
+**go to repetition** 
 
 The go-to repetition operator is used to specify that a signal will match the number of times specified not necessarily on continuous clock cycles.   
   
