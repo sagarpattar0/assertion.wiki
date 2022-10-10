@@ -197,7 +197,9 @@ Only expressions are allowed to repeat in “go to” and “nonconsecutive” r
      endmodule  
 
 
-**Output:**
+**Output:**  
+In below figure, at 15ns a=1, b=1 for 3rd time at 55ns(not necessarily on consecutive clock-cycle) and c can be 1 at any clock-cycle after 1 clock-cycle(##1) delay.Hence, $info displayed Pass at 85ns.  
+At 95ns a=1 and b=1 for 3rd time at 135ns and c=1 at 145ns.Hence $info displayed Pass at 155ns.  
 
 ![noncon](https://user-images.githubusercontent.com/110448382/194801519-008f6fea-e659-451f-b08f-f6d002797ac8.png)
 
@@ -264,7 +266,9 @@ Sequence seq_rose checks that the signal “a” transitions to a value of 1 on 
      endmodule  
 
  
-**Output:**
+**Output:**  
+In below figure, a=1 at 15ns but b=0 as it was before.Hence, $info displayed Fail at 25ns.  
+At 55ns a=1 and b transitioned to 1 (prviously b=0 at 45ns). Hence, $info displayed Pass at 65ns
 
 ![rose](https://user-images.githubusercontent.com/110448382/194801539-8b896ded-6853-4d69-b6f1-ab61f222fa4c.png)
 
