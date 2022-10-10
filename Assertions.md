@@ -1,0 +1,673 @@
+# Repetition Operators:
+
+![repetition](https://user-images.githubusercontent.com/110448382/194774531-c8270872-9bd5-4a44-9904-a4a8dbdf1508.png)
+
+
+### Consecutive repetition
+
+
+`property p;  `  
+`@(posedge clk) a |-> ##1 b ##1 b ##1 b;  `  
+`endproperty   `  
+`a: assert property(p);` 
+
+The above property checks that, if the signal “a” is high on given posedge of the clock, the signal “b” should be high for 3 consecutive clock cycles.
+
+The Consecutive repetition operator is used to specify that a signal or a sequence will match continuously for the number of clocks specified.  
+
+**Syntax:** 
+
+`signal [*n] or sequence [*n]`
+ 
+"n" is the number of repetitions.
+
+with repetition operator above sequence can be re-written as,   
+  
+ ` property p;`  
+  `@(posedge clk) a |-> ##1 b[->3] ##1 c;`  
+  `endproperty`  
+
+  `a: assert property(p);`
+
+
+**Example:** 
+
+    module consecutive_repetition;     
+      bit clk,a,b;   
+ 
+     always #5 clk = ~clk; //clock generation  
+ 
+     initial begin  
+       a=0; b=0;  
+       #15 a=1; b=0;  //15  
+       #10 a=0; b=1;  //25  
+       #10 a=0; b=1;  //35  
+       #10 a=0; b=1;  //45  
+       #10 a=1; b=1;  //55  
+       #10 a=0; b=1;  //65  
+       #10 a=0; b=1;  //75  
+       #10 a=0; b=0;  //85  
+       #10 a=1; b=0;  //95  
+       #10 a=0; b=0;  //105  
+       #10 a=1; b=1;  //115  
+       #10 a=0; b=1;  //125  
+       #10 a=0; b=1;  //135  
+       #10 a=0; b=0;  //145  
+       #10 a=0; b=0;  //155  
+       #10;  
+       $finish;  
+     end  
+   
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> ##1 b[*3];  
+     endproperty  
+
+     //calling assert property  
+     a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+   
+    endmodule   
+
+**Output:** 
+
+![con](https://user-images.githubusercontent.com/110448382/194801481-78f094a4-6216-4874-bb41-8034255880be.png)
+
+
+
+### go to repetition  
+
+The go-to repetition operator is used to specify that a signal will match the number of times specified not necessarily on continuous clock cycles.   
+  
+ **Syntax:** 
+
+`signal [->n]`    
+  
+`property p;`  
+  `@(posedge clk) a |-> ##1 b[->3] ##1 c;`  
+`endproperty`    
+
+`a: assert property(p);`  
+  
+  
+The above property checks that, if the signal “a” is high on given posedge of the clock, the signal “b” should be high for 3 clock cycles followed by “c” should be high after ”b” is high for the third time.  
+
+**Example:**
+
+    module goto_repetition;  
+     bit clk,a,b,c;   
+ 
+     always #5 clk = ~clk; //clock generation  
+   
+     initial begin  
+       a=0; b=0;  
+       #15 a=1; b=0; c=0; //15  
+       #10 a=0; b=1; c=0; //25  
+       #10 a=0; b=1; c=0; //35  
+       #10 a=0; b=0; c=0; //45  
+       #10 a=0; b=1; c=0; //55  
+       #10 a=0; b=0; c=0; //65  
+       #10 a=0; b=0; c=0; //75  
+       #10 a=1; b=0; c=0; //85  
+       #10 a=0; b=1; c=0; //95  
+       #10 a=0; b=0; c=0; //105  
+       #10 a=0; b=1; c=0; //115  
+       #10 a=0; b=0; c=0; //125  
+       #10 a=0; b=1; c=0; //135  
+       #10 a=0; b=0; c=1; //145  
+       #10 a=0; b=0; c=0; //155  
+       #10;  
+       $finish;  
+     end  
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> b[->3] ##1 c;  
+     endproperty  
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+
+     endmodule  
+
+
+**Output:**
+
+![goto](https://user-images.githubusercontent.com/110448382/194801502-de8443b9-1204-4bb9-9ba6-42cf56e3483c.png)
+
+
+
+### Nonconsecutive repetition  
+
+This is very similar to “go to” repetition except that it does not require that the last match on the signal repetition happens in the clock cycle before the end of the entire sequence matching.   
+  
+**Syntax:** 
+
+`signal [=n]`  
+
+Only expressions are allowed to repeat in “go to” and “nonconsecutive” repetitions. Sequences are not allowed.
+
+**Example:**
+
+    module goto_repetition;  
+     bit clk,a,b,c;   
+ 
+     always #5 clk = ~clk; //clock generation  
+   
+     initial begin  
+       a=0; b=0;  
+       #15 a=1; b=0; c=0; //15  
+       #10 a=0; b=1; c=0; //25  
+       #10 a=0; b=1; c=0; //35  
+       #10 a=0; b=0; c=0; //45  
+       #10 a=0; b=1; c=0; //55  
+       #10 a=0; b=0; c=0; //65  
+       #10 a=0; b=0; c=1; //75  
+       #10 a=0; b=0; c=0; //85  
+       #10 a=1; b=1; c=0; //95  
+       #10 a=0; b=0; c=0; //105  
+       #10 a=0; b=1; c=0; //115  
+       #10 a=0; b=0; c=0; //125  
+       #10 a=0; b=1; c=0; //135  
+       #10 a=0; b=0; c=1; //145  
+       #10 a=0; b=0; c=0; //155  
+       #10;  
+       $finish;  
+     end  
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> b[=3] ##1 c;  
+     endproperty  
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+
+     endmodule  
+
+
+**Output:**
+
+![noncon](https://user-images.githubusercontent.com/110448382/194801519-008f6fea-e659-451f-b08f-f6d002797ac8.png)
+
+
+
+# SVA Methods  
+
+![sva_method](https://user-images.githubusercontent.com/110448382/194774563-d15bc288-6fae-460f-b8bf-f6826411ef7f.png)
+
+  
+### $rose  
+
+**Syntax:** 
+
+`$rose(boolean expression or signal name)`  
+
+returns true if the least significant bit of the expression changed to 1. Otherwise, it returns false.  
+
+
+`sequence seq_rose;  `    
+`@(posedge clk) $rose(a)`    
+`endsequence`    
+
+Sequence seq_rose checks that the signal “a” transitions to a value of 1 on every positive edge of the clock. If the transition does not occur, the assertion will fail.  
+
+**Example:**
+
+    module rose;  
+     bit clk,a,b;    
+ 
+     always #5 clk = ~clk; //clock generation  
+ 
+     initial begin  
+       a=0; b=0;  
+       #15 a=1; b=0;  //15  
+       #10 a=0; b=0;  //25  
+       #10 a=1; b=1;  //35  
+       #10 a=0; b=0;  //45  
+       #10 a=1; b=1;  //55  
+       #10 a=0; b=0;  //65  
+       #10 a=1; b=1;  //75  
+       #10 a=1; b=1;  //85  
+       #10 a=1; b=0;  //95  
+       #10 a=0; b=0;  //105  
+       #10 a=1; b=0;  //115  
+       #10 a=0; b=0;  //125  
+       #10 a=1; b=0;  //135  
+       #10 a=1; b=0;  //145  
+       #10;  
+       $finish;  
+     end  
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> $rose(b);  
+     endproperty  
+     
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+ 
+     endmodule  
+
+ 
+**Output:**
+
+![rose](https://user-images.githubusercontent.com/110448382/194801539-8b896ded-6853-4d69-b6f1-ab61f222fa4c.png)
+
+ 
+  
+### $fell 
+
+**Syntax:** 
+
+`$fell(boolean expression or signal name)`  
+  
+returns true if the least significant bit of the expression changed to 0. Otherwise, it returns false.  
+  
+`sequence seq_fell;`  
+  `@(posedge clk) $fell(a);`  
+`endsequence`    
+  
+Sequence seq_fell checks that the signal “a” transitions to a value of 0 on every positive edge of the clock. If the transition does not occur, the assertion will fail.
+
+**Example:**
+
+    module fell;  
+     bit clk,a,b;   
+ 
+     always #5 clk = ~clk; //clock generation  
+ 
+     initial begin
+           a=0; b=0;
+       #15 a=1; b=0;  //15
+       #10 a=0; b=1;  //25
+       #10 a=1; b=0;  //35
+       #10 a=0; b=0;  //45
+       #10 a=1; b=1;  //55
+       #10 a=0; b=0;  //65
+       #10 a=1; b=1;  //75
+       #10 a=1; b=0;  //85
+       #10 a=1; b=0;  //95
+       #10 a=0; b=0;  //105
+       #10 a=1; b=0;  //115
+       #10 a=0; b=0;  //125
+       #10 a=1; b=0;  //135
+       #10 a=1; b=0;  //145
+       #10;
+       $finish;
+     end
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> $fell(b);  
+     endproperty  
+     
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+ 
+     endmodule  
+
+
+
+### $stable
+  
+**Syntax:** 
+
+`$stable(boolean expression or signal name)`  
+    
+returns true if the value of the expression did not change. Otherwise, it returns false.  
+  
+`sequence seq_stable;`    
+  `@(posedge clk) $stable(a);`    
+`endsequence`      
+  
+Sequence seq_stable checks that the signal “a” is stable on every positive edge of the clock. If there is any transition occurs, the assertion will fail  
+  
+
+**Example:**
+
+    module stable;  
+     bit clk,a,b;    
+ 
+     always #5 clk = ~clk; //clock generation  
+ 
+     initial begin
+           a=0; b=0;
+       #15 a=1; b=0;  //15
+       #10 a=0; b=0;  //25
+       #10 a=1; b=1;  //35
+       #10 a=0; b=0;  //45
+       #10 a=1; b=1;  //55
+       #10 a=0; b=0;  //65
+       #10 a=1; b=1;  //75
+       #10 a=1; b=1;  //85
+       #10 a=1; b=0;  //95
+       #10 a=0; b=0;  //105
+       #10 a=1; b=0;  //115
+       #10 a=0; b=1;  //125
+       #10 a=1; b=0;  //135
+       #10 a=1; b=0;  //145
+       #10;
+       $finish;
+     end
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> $stable(b);  
+     endproperty  
+     
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+ 
+     endmodule  
+
+
+
+### $past    
+  
+
+**Syntax:** 
+
+`$past(signal_name, number of clock cycles)`
+  
+provides the value of the signal from the previous clock cycle.
+
+Below Property checks that, in the given positive clock edge, if the “b” is high, then 2 cycles before that, a was high.  
+  
+`property p;`    
+  `@(posedge clk) b |-> ($past(a,2) == 1);`    
+`endproperty`  
+`a: assert property(p);`     
+  
+
+**Example:**
+
+    module past;  
+     bit clk,a,b;  
+ 
+     always #5 clk = ~clk; //clock generation  
+ 
+     initial begin
+           a=0; b=0;
+       #15 a=1; b=1;  //15
+       #10 a=0; b=0;  //25
+       #10 a=1; b=1;  //35
+       #10 a=0; b=0;  //45
+       #10 a=1; b=1;  //55
+       #10 a=0; b=0;  //65
+       #10 a=1; b=1;  //75
+       #10 a=1; b=1;  //85
+       #10 a=1; b=0;  //95
+       #10 a=0; b=0;  //105
+       #10 a=1; b=0;  //115
+       #10 a=0; b=0;  //125
+       #10 a=1; b=0;  //135
+       #10 a=1; b=0;  //145
+       #10;
+       $finish;
+     end
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> ($past(b,2) == 1);  
+     endproperty  
+     
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+ 
+     endmodule  
+
+  
+  
+### $past construct with clock gating  
+  
+The $past construct can be used with a gating signal. on a given clock edge, the gating signal has to be true even before checking for the consequent condition.  
+  
+
+**Syntax:** 
+
+`$past (signal_name, number of clock cycles, gating signal)`  
+  
+Below Property checks that, in the given positive clock edge, if the “b” is high, then 2 cycles before that, a was high only if the gating signal “c’ is valid on any given positive edge of the clock.  
+  
+`Property p;`    
+  `@(posedge clk) b |-> ($past(a,2,c) == 1);`    
+`endproperty`    
+`a: assert property(p);`    
+  
+    
+
+**Example:**
+  
+ 
+### Built-in system functions  
+  
+### $onehot(expression)  
+* checks that only one bit of the expression can be high on any given clock edge.
+
+**Syntax:**
+
+`a_1: assert property( @(posedge clk) $onehot(state) ); ` 
+
+Assert statement a_1 checks that the bit vector “state” is one-hot.
+
+**Example:**
+
+    module onehot;  
+     bit clk,a;  
+     logic b;  
+ 
+     always #5 clk = ~clk; //clock generation  
+ 
+     initial begin
+           a=0; b=5'b00000;
+       #15 a=1; b=5'b00100;  //15
+       #10 a=0; b=5'b01000;  //25
+       #10 a=1; b=5'b01000;  //35
+       #10 a=0; b=5'b01000;  //45
+       #10 a=1; b=5'b10000;  //55
+       #10 a=0; b=5'b10000;  //65
+       #10 a=1; b=5'b11000;  //75
+       #10 a=0; b=5'b01100;  //85
+       #10 a=1; b=5'b01100;  //95
+       #10 a=0; b=5'b01000;  //105
+       #10 a=1; b=5'b11100;  //115
+       #10 a=0; b=5'b01000;  //125
+       #10 a=1; b=5'b00000;  //135
+       #10 a=1; b=5'b00100;  //145
+       #10;
+       $finish;
+     end
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> $onehot(b);  
+     endproperty  
+     
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+ 
+     endmodule  
+
+
+  
+### $onehot0(expression) 
+* checks only one bit of the expression can be high or none of the bits can be high on any given clock edge.
+
+**Syntax:** 
+
+`a_2: assert property( @(posedge clk) $onehot0(state) );  `
+
+Assert statement a_2 checks that the bit vector “state” is zero one-hot.  
+
+**Example:**
+
+    module onehot0;  
+     bit clk,a;  
+     logic b;  
+ 
+     always #5 clk = ~clk; //clock generation  
+ 
+     initial begin
+           a=0; b=5'b00000;
+       #15 a=1; b=5'b00100;  //15
+       #10 a=0; b=5'b01000;  //25
+       #10 a=1; b=5'b01000;  //35
+       #10 a=0; b=5'b01000;  //45
+       #10 a=1; b=5'b10000;  //55
+       #10 a=0; b=5'b10000;  //65
+       #10 a=1; b=5'b11000;  //75
+       #10 a=0; b=5'b01100;  //85
+       #10 a=1; b=5'b01100;  //95
+       #10 a=0; b=5'b01000;  //105
+       #10 a=1; b=5'b11100;  //115
+       #10 a=0; b=5'b01000;  //125
+       #10 a=1; b=5'b00000;  //135
+       #10 a=1; b=5'b00100;  //145
+       #10;
+       $finish;
+     end
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> $onehot0(b);  
+     endproperty  
+     
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+ 
+     endmodule  
+
+
+ 
+### $isunknown(expression) 
+* checks if any bit of the expression is X or Z.  
+
+**Syntax:**
+
+`a_3: assert property( @(posedge clk) $isunknown(bus) ) ;  `
+
+Assert statement a_3 checks if any bit of the vector “bus” is X or Z.  
+
+**Example:**
+
+    module isunknown;  
+     bit clk,a;  
+     logic b;  
+ 
+     always #5 clk = ~clk; //clock generation  
+ 
+     initial begin
+           a=0; b=5'b00000;
+       #15 a=1; b=5'b001x0;  //15
+       #10 a=0; b=5'b01000;  //25
+       #10 a=1; b=5'b010z0;  //35
+       #10 a=0; b=5'b01000;  //45
+       #10 a=1; b=5'b10xz0;  //55
+       #10 a=0; b=5'b10000;  //65
+       #10 a=1; b=5'bxxxxx;  //75
+       #10 a=0; b=5'b01100;  //85
+       #10 a=1; b=5'bzzzzz;  //95
+       #10 a=0; b=5'b01000;  //105
+       #10 a=1; b=5'b10100;  //115
+       #10 a=0; b=5'b01000;  //125
+       #10 a=1; b=5'b10000;  //135
+       #10 a=1; b=5'b00100;  //145
+       #10;
+       $finish;
+     end
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> $isunknown(b);  
+     endproperty  
+     
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+ 
+     endmodule  
+
+
+
+### $countones(expression)  
+* counts the number of bits that are high in a vector. 
+
+**Syntax:**
+
+`a_4: assert property( @(posedge clk) $countones(bus)> 1 );` 
+
+Assert statement a_4 checks that the number of ones in the vector “bus” is greater than one.
+
+
+**Example:**
+
+    module countones;  
+     bit clk,a;  
+     logic b;  
+ 
+     always #5 clk = ~clk; //clock generation  
+ 
+     initial begin
+           a=0; b=5'b00000;
+       #15 a=1; b=5'b001x0;  //15
+       #10 a=0; b=5'b01000;  //25
+       #10 a=1; b=5'b11011;  //35
+       #10 a=0; b=5'b01000;  //45
+       #10 a=1; b=5'b10xz0;  //55
+       #10 a=0; b=5'b10000;  //65
+       #10 a=1; b=5'bxxxxx;  //75
+       #10 a=0; b=5'b01100;  //85
+       #10 a=1; b=5'bzzzzz;  //95
+       #10 a=0; b=5'b01000;  //105
+       #10 a=1; b=5'b11110;  //115
+       #10 a=0; b=5'b01000;  //125
+       #10 a=1; b=5'b10000;  //135
+       #10 a=1; b=5'b00100;  //145
+       #10;
+       $finish;
+     end
+ 
+     //property definition  
+     property p;  
+       @(posedge clk) a |-> ($countones(b) == 4);  
+     endproperty  
+     
+     //calling assert property  
+       a_1: assert property(p)  
+           $info("Pass");  
+         else  
+           $info("Fail");  
+ 
+     endmodule  
+
+
+
+  
+
