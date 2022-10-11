@@ -24,7 +24,7 @@ The Consecutive repetition operator is used to specify that a signal or a sequen
 with repetition operator above sequence can be re-written as,   
   
  ` property p;`  
-  `@(posedge clk) a |-> ##1 b[->3] ##1 c;`  
+  `@(posedge clk) a |-> ##1 b[*3] ##1 c;`  
   `endproperty`  
 
   `a: assert property(p);`
